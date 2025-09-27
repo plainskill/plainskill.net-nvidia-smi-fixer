@@ -1,0 +1,780 @@
+{
+  "name": "plainskill.net Nvidia-SMI Fixer",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "triggerAtMinute": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -176
+      ],
+      "id": "138872db-1346-42b2-bfa7-c45958f08571",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "command": "nvidia-smi"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        672,
+        -176
+      ],
+      "id": "272e16f0-8bec-4fd7-bc5a-c6636b919616",
+      "name": "Execute a command",
+      "credentials": {
+        "sshPassword": {
+          "id": "AmkkzTo2wNEtV9Eq",
+          "name": "CT106 SSH"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You will be provided with the output of nvidia-smi being run on an Ubuntu LXC. Your response will depend on whether or not the command is outputting an error (e.g. failed to communicate with host). 0 is for success (no errors), 1 is for failure (errors). nvidia-smi output: {{ $json.stdout }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        928,
+        -176
+      ],
+      "id": "8072aa85-f71b-4a36-90de-86431c027b94",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gemini/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "gemini/gemini-2.5-flash-lite"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        48
+      ],
+      "id": "35a034a3-8e69-45ea-a193-10a53f64601c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "B99PF3exOGyGuzEr",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"exit code\": 0\n}",
+        "autoFix": true,
+        "customizeRetryPrompt": true,
+        "prompt": "Instructions:\n--------------\n{instructions}\n--------------\nCompletion:\n--------------\n{completion}\n--------------\n\nAbove, the Completion did not satisfy the constraints given in the Instructions.\nError:\n--------------\n{error}\n--------------\n\nexit code must be 1 for failure or 0 for success\n\nPlease try again. Please only respond with an answer that satisfies the constraints laid out in the Instructions:"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1024,
+        48
+      ],
+      "id": "3b6d8c3e-f8b4-4518-b46f-10a582e79dc9",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gemini/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "gemini/gemini-2.5-flash-lite"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1104,
+        256
+      ],
+      "id": "0865269f-9e89-442e-bd76-5ef272628744",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "B99PF3exOGyGuzEr",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "62f92d05-7669-4725-b3c3-32023cfba4d5",
+              "leftValue": "={{ $json.output['exit code'] }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1392,
+        -176
+      ],
+      "id": "cbdf026f-7967-424a-aa96-c59d5cba9203",
+      "name": "Needs fixing?"
+    },
+    {
+      "parameters": {
+        "command": "reboot"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        -176
+      ],
+      "id": "bbcc6935-c1fd-44ac-81a5-c6e4e441e7e7",
+      "name": "Execute a command1",
+      "credentials": {
+        "sshPassword": {
+          "id": "AmkkzTo2wNEtV9Eq",
+          "name": "CT106 SSH"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "nvidia-smi"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        2064,
+        -176
+      ],
+      "id": "ee20b445-1b16-4dc2-8203-e5bb255226e0",
+      "name": "Execute a command2",
+      "credentials": {
+        "sshPassword": {
+          "id": "AmkkzTo2wNEtV9Eq",
+          "name": "CT106 SSH"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You will be provided with the output of nvidia-smi being run on an Ubuntu LXC. Your response will depend on whether or not the command is outputting an error (e.g. failed to communicate with host). 0 is for success (no errors), 1 is for failure (errors). nvidia-smi output: {{ $json.stdout }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2320,
+        -176
+      ],
+      "id": "e23281c0-5673-4695-a8bb-3873bef16815",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gemini/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "gemini/gemini-2.5-flash-lite"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2288,
+        48
+      ],
+      "id": "c160664f-a919-4302-a24d-b8ff3a109c13",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "B99PF3exOGyGuzEr",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"exit code\": 0\n}",
+        "autoFix": true,
+        "customizeRetryPrompt": true,
+        "prompt": "Instructions:\n--------------\n{instructions}\n--------------\nCompletion:\n--------------\n{completion}\n--------------\n\nAbove, the Completion did not satisfy the constraints given in the Instructions.\nError:\n--------------\n{error}\n--------------\n\nexit code must be 1 for failure or 0 for success\n\nPlease try again. Please only respond with an answer that satisfies the constraints laid out in the Instructions:"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2416,
+        48
+      ],
+      "id": "ee9cfe13-56cd-4d54-8f55-051b69243041",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gemini/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "gemini/gemini-2.5-flash-lite"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2496,
+        256
+      ],
+      "id": "f286ec8f-ddb4-4973-ae70-72a1915e671e",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "B99PF3exOGyGuzEr",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "62f92d05-7669-4725-b3c3-32023cfba4d5",
+              "leftValue": "={{ $json.output['exit code'] }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2784,
+        -176
+      ],
+      "id": "c89f73d0-8668-4856-875d-2c5d15feef55",
+      "name": "Needs fixing?1"
+    },
+    {
+      "parameters": {
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        -176
+      ],
+      "id": "7d098d70-3030-4fa9-bdb0-03b801adf782",
+      "name": "Wait",
+      "webhookId": "fda2266f-8c98-46f1-906f-510474aa74c8"
+    },
+    {
+      "parameters": {
+        "fromEmail": "no-reply@smtp.plainskill.net",
+        "toEmail": "max@plainskill.net",
+        "subject": "nvidia-smi failure",
+        "html": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>nvidia-smi Failure Report</title>\n</head>\n<body style=\"font-family: Arial, sans-serif; line-height: 1.5; color: #333;\">\n  <p><strong>nvidia-smi failed according to Gemini.</strong></p>\n  \n  <p><strong>nvidia-smi output:</strong></p>\n  <pre style=\"background-color: #f4f4f4; border: 1px solid #ddd; padding: 10px; white-space: pre-wrap;\">\n{{ $('Execute a command2').item.json.stdout }}\n  </pre>\n  \n  <p style=\"color: #a00; font-weight: bold;\">\n    MAKE SURE TO RE-ENABLE SMI-FIXER:<br />\n    <a href=\"https://n8n.plainskill.net/form/984ee83d-6f31-4983-ab2c-f099561b60e4\" target=\"_blank\" style=\"color: #a00; text-decoration: underline;\">\n      https://n8n.plainskill.net/form/984ee83d-6f31-4983-ab2c-f099561b60e4\n    </a>\n  </p>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3008,
+        -176
+      ],
+      "id": "9787bd40-f058-4fbd-8521-fb429701beb3",
+      "name": "Send email",
+      "webhookId": "841fce7a-0d2b-4862-b241-66b2a9d0ff3f",
+      "credentials": {
+        "smtp": {
+          "id": "AlVKABFtkoQcXPIM",
+          "name": "Brevo SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "tableId": {
+          "__rl": true,
+          "value": "10",
+          "mode": "list",
+          "cachedResultName": "n8n Data Store"
+        },
+        "additionalOptions": {
+          "useFilters": true
+        },
+        "filters": {
+          "filter": [
+            {
+              "columnId": "37",
+              "value": "SMI_FIX_ENABLED"
+            }
+          ]
+        },
+        "search": {}
+      },
+      "type": "n8n-nodes-nextcloud-tables-en.nextcloudTables",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -176
+      ],
+      "id": "ebfd0584-5f5a-4566-90e4-1aadb30b395b",
+      "name": "Get all rows",
+      "credentials": {
+        "nextcloudTablesApi": {
+          "id": "TpH6GNPXjyx1GDlc",
+          "name": "Nextcloud Tables account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0292b5ba-8079-4395-b789-c7c7e5f2f33e",
+              "leftValue": "={{ $json[0].data[\"T/F\"] }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        -176
+      ],
+      "id": "f39b092a-bff3-4eb8-bcef-94575014eca6",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "rowId": "={{ $('Get all rows').item.json[0].id }}",
+        "tableId": {
+          "__rl": true,
+          "value": "10",
+          "mode": "list",
+          "cachedResultName": "n8n Data Store"
+        },
+        "data": {
+          "column": [
+            {
+              "columnId": "36",
+              "value": "0"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-nextcloud-tables-en.nextcloudTables",
+      "typeVersion": 1,
+      "position": [
+        3232,
+        -176
+      ],
+      "id": "19a6d3ac-e8cf-4e90-9320-1d71df69eb13",
+      "name": "Update row",
+      "credentials": {
+        "nextcloudTablesApi": {
+          "id": "TpH6GNPXjyx1GDlc",
+          "name": "Nextcloud Tables account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Re-enable SMI fixer",
+        "options": {
+          "buttonLabel": "Enable!"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        256
+      ],
+      "id": "ff8c85b9-3921-4ee9-abb1-0e1ba532c79c",
+      "name": "On form submission",
+      "webhookId": "984ee83d-6f31-4983-ab2c-f099561b60e4"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "tableId": {
+          "__rl": true,
+          "value": "10",
+          "mode": "list",
+          "cachedResultName": "n8n Data Store"
+        },
+        "additionalOptions": {
+          "useFilters": true
+        },
+        "filters": {
+          "filter": [
+            {
+              "columnId": "37",
+              "value": "SMI_FIX_ENABLED"
+            }
+          ]
+        },
+        "search": {}
+      },
+      "type": "n8n-nodes-nextcloud-tables-en.nextcloudTables",
+      "typeVersion": 1,
+      "position": [
+        224,
+        256
+      ],
+      "id": "cc07258c-c1c1-4a64-97f3-f4d7e9a10ae5",
+      "name": "Get all rows1",
+      "credentials": {
+        "nextcloudTablesApi": {
+          "id": "TpH6GNPXjyx1GDlc",
+          "name": "Nextcloud Tables account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "rowId": "={{ $json[0].id }}",
+        "tableId": {
+          "__rl": true,
+          "value": "10",
+          "mode": "list",
+          "cachedResultName": "n8n Data Store"
+        },
+        "data": {
+          "column": [
+            {
+              "columnId": "36",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-nextcloud-tables-en.nextcloudTables",
+      "typeVersion": 1,
+      "position": [
+        448,
+        256
+      ],
+      "id": "d94c26b3-7482-4671-88d4-919c1e490124",
+      "name": "Update row1",
+      "credentials": {
+        "nextcloudTablesApi": {
+          "id": "TpH6GNPXjyx1GDlc",
+          "name": "Nextcloud Tables account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get all rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a command": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Needs fixing?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs fixing?": {
+      "main": [
+        [
+          {
+            "node": "Execute a command1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a command2": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Needs fixing?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a command1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Execute a command2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs fixing?1": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        [
+          {
+            "node": "Update row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get all rows": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Execute a command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Get all rows1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get all rows1": {
+      "main": [
+        [
+          {
+            "node": "Update row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1d052fdf-701e-4e26-89fe-a16b6870f586",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0312d42e552ffbb1d1ebdfa54fe0fa6d6c41a985e5f8433ece155373496d3e4d"
+  },
+  "id": "YmXK1z0yjIm2v7j4",
+  "tags": []
+}
